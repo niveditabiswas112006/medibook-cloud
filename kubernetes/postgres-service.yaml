@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: medibook-db-service
+  labels:
+    app: medibook-db
+spec:
+  ports:
+    - port: 5432
+      targetPort: 5432
+      name: postgres
+  selector:
+    app: medibook-db
+  type: ClusterIP

@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: medibook-frontend-service
+  labels:
+    app: medibook-frontend
+spec:
+  ports:
+    - port: 80
+      targetPort: 80
+      name: http
+  selector:
+    app: medibook-frontend
+  type: ClusterIP

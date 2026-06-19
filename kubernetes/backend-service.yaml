@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: medibook-backend-service
+  labels:
+    app: medibook-backend
+spec:
+  ports:
+    - port: 5001
+      targetPort: 5001
+      name: http
+  selector:
+    app: medibook-backend
+  type: ClusterIP

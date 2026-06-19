@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: medibook-config
+  labels:
+    app: medibook
+data:
+  DB_HOST: "medibook-db-service"
+  DB_PORT: "5432"
+  DB_NAME: "medibook_db"
+  PORT: "5001"
+  NODE_ENV: "production"

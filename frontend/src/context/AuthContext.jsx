@@ -10,7 +10,7 @@ export const AuthProvider = ({ children }) => {
 
   // Configure Axios instance
   const api = axios.create({
-    baseURL: 'http://localhost:5001',
+    baseURL: import.meta.env.VITE_API_URL || (window.location.hostname === 'localhost' ? 'http://localhost:5001' : window.location.origin),
   });
 
   useEffect(() => {
