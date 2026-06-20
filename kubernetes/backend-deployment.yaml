@@ -4,85 +4,114 @@ metadata:
   name: medibook-backend
   labels:
     app: medibook-backend
+
 spec:
   replicas: 2
+
   selector:
     matchLabels:
       app: medibook-backend
+
   template:
     metadata:
       labels:
         app: medibook-backend
+
     spec:
       containers:
         - name: backend
           image: hospital-appointment-platform-backend:latest
           imagePullPolicy: IfNotPresent
+
           ports:
             - containerPort: 5001
               name: http
+
           env:
             - name: PORT
               valueFrom:
                 configMapKeyRef:
                   name: medibook-config
                   key: PORT
+
             - name: NODE_ENV
               valueFrom:
                 configMapKeyRef:
                   name: medibook-config
                   key: NODE_ENV
+
             - name: JWT_SECRET
               valueFrom:
                 secretKeyRef:
                   name: medibook-secrets
                   key: JWT_SECRET
+
             - name: DB_USER
               valueFrom:
                 secretKeyRef:
                   name: medibook-secrets
                   key: DB_USER
+
             - name: DB_PASSWORD
               valueFrom:
                 secretKeyRef:
                   name: medibook-secrets
                   key: DB_PASSWORD
+
             - name: DB_HOST
               valueFrom:
                 configMapKeyRef:
                   name: medibook-config
                   key: DB_HOST
+
             - name: DB_PORT
               valueFrom:
                 configMapKeyRef:
                   name: medibook-config
                   key: DB_PORT
+
             - name: DB_NAME
               valueFrom:
                 configMapKeyRef:
                   name: medibook-config
                   key: DB_NAME
-            # Kubernetes variable expansion referencing previously defined environment variables
+
             - name: DATABASE_URL
               value: "postgresql://$(DB_USER):$(DB_PASSWORD)@$(DB_HOST):$(DB_PORT)/$(DB_NAME)"
+
+          # Wait for application startup
+          startupProbe:
+            httpGet:
+              path: /api/health
+              port: 5001
+            failureThreshold: 30
+            periodSeconds: 10
+
+          # Check if container is alive
           livenessProbe:
             httpGet:
               path: /api/health
               port: 5001
-            initialDelaySeconds: 20
+            initialDelaySeconds: 30
             periodSeconds: 15
             timeoutSeconds: 5
+            failureThreshold: 3
+
+          # Check if app is ready to serve traffic
           readinessProbe:
             httpGet:
               path: /api/health
               port: 5001
-            initialDelaySeconds: 15
+            initialDelaySeconds: 20
             periodSeconds: 10
             timeoutSeconds: 5
+            failureThreshold: 3
+
           resources:
             requests:
               cpu: "100m"
               memory: "128Mi"
+
             limits:
               cpu: "500m"
               memory: "256Mi"
