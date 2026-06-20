@@ -13,10 +13,11 @@ const PORT = process.env.PORT || 5000;
 
 // Middleware
 app.use(cors({
-  origin: '*', // Allow all origins for local/container dev ease
+  origin: '*',
   methods: ['GET', 'POST', 'PUT', 'DELETE'],
   allowedHeaders: ['Content-Type', 'Authorization']
 }));
+
 app.use(express.json());
 
 // Routes
@@ -24,12 +25,13 @@ app.use('/api/auth', authRoutes);
 app.use('/api/doctors', doctorRoutes);
 app.use('/api/appointments', appointmentRoutes);
 
-// Health Check API
-app.get('/health', async (req, res) => {
+// Health Check API (For Kubernetes)
+app.get('/api/health', async (req, res) => {
   try {
-    // Check DB status
+    // Check DB connection
     await pool.query('SELECT 1');
-    res.json({
+
+    res.status(200).json({
       status: 'UP',
       database: 'CONNECTED',
       timestamp: new Date()
@@ -44,21 +46,26 @@ app.get('/health', async (req, res) => {
   }
 });
 
-// Root fallback
+// Root Route
 app.get('/', (req, res) => {
   res.send('MediBook Cloud API Server is running...');
 });
 
-// Error handling middleware
+// Global Error Handler
 app.use((err, req, res, next) => {
   console.error(err.stack);
+
   res.status(500).json({
     message: 'Something went wrong on the server',
-    error: process.env.NODE_ENV === 'production' ? {} : err.message
+    error: process.env.NODE_ENV === 'production'
+      ? {}
+      : err.message
   });
 });
 
 // Start Server
 app.listen(PORT, () => {
-  console.log(`Server listening on port ${PORT} in ${process.env.NODE_ENV || 'development'} mode`);
+  console.log(
+    `Server listening on port ${PORT} in ${process.env.NODE_ENV || 'development'} mode`
+  );
 });
